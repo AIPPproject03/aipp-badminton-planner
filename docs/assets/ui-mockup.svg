@@ -1,0 +1,199 @@
+<svg width="1200" height="680" viewBox="0 0 1200 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="shadow" x="20" y="12" width="1160" height="656" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0F172A" flood-opacity="0.16"/>
+    </filter>
+    <linearGradient id="stageBg" x1="0" y1="0" x2="1200" y2="680" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Showcase Backdrop -->
+  <rect width="1200" height="680" rx="20" fill="url(#stageBg)"/>
+
+  <!-- Desktop App Window -->
+  <g filter="url(#shadow)">
+    <rect x="44" y="28" width="1112" height="624" rx="14" fill="#F8F9FA" stroke="#CBD5E1" stroke-width="1"/>
+
+    <!-- Window Title Bar -->
+    <path d="M44 42 C44 34.268 50.268 28 58 28 H1142 C1149.73 28 1156 34.268 1156 42 V64 H44 V42 Z" fill="#0F172A"/>
+    <circle cx="68" cy="46" r="5.5" fill="#EF4444"/>
+    <circle cx="88" cy="46" r="5.5" fill="#F59E0B"/>
+    <circle cx="108" cy="46" r="5.5" fill="#22C55E"/>
+    <text x="600" y="50" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12" font-weight="600">AIPP Badminton Planner — Desktop Tournament Suite (SQLite WAL)</text>
+
+    <!-- Left Sidebar -->
+    <rect x="44" y="64" width="224" height="588" fill="#FFFFFF"/>
+    <line x1="268" y1="64" x2="268" y2="652" stroke="#E5E7EB"/>
+
+    <!-- Brand Header in Sidebar -->
+    <rect x="44" y="64" width="224" height="58" fill="#FFFFFF"/>
+    <line x1="44" y1="122" x2="268" y2="122" stroke="#E5E7EB"/>
+    <rect x="60" y="77" width="32" height="32" rx="8" fill="#F1F5F9" stroke="#E2E8F0"/>
+    <path d="M68 100 L75 84 L82 100 M71 95 H79" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="76" cy="81" r="2.2" fill="#38BDF8"/>
+    <text x="102" y="90" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="700">AIPP Badminton</text>
+    <text x="102" y="104" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10">AIPP Sports Organizer</text>
+
+    <!-- Sidebar Nav Groups -->
+    <text x="62" y="146" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="0.6">OPERATIONS</text>
+    <!-- Active Item: Dashboard -->
+    <rect x="56" y="156" width="200" height="34" rx="8" fill="#15803D" fill-opacity="0.10"/>
+    <rect x="56" y="162" width="3.5" height="22" rx="1.75" fill="#15803D"/>
+    <rect x="70" y="166" width="12" height="12" rx="2" stroke="#15803D" stroke-width="1.6"/>
+    <text x="92" y="177" fill="#14532D" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="600">Dashboard</text>
+
+    <text x="92" y="209" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">Tournaments</text>
+    <text x="92" y="237" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">Categories (MS/MD/XD)</text>
+    <text x="92" y="265" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">Participants &amp; Clubs</text>
+
+    <text x="62" y="302" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="0.6">COMPETITION</text>
+    <text x="92" y="328" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">Draws &amp; Brackets</text>
+    <text x="92" y="356" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">Auto-Scheduling</text>
+    <text x="92" y="384" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">Matches &amp; Scoresheets</text>
+    <text x="92" y="412" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">Live Court Control</text>
+    <circle cx="242" cy="408" r="4" fill="#22C55E"/>
+
+    <text x="62" y="448" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="0.6">RECORDS</text>
+    <text x="92" y="474" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">Standings &amp; Medals</text>
+    <text x="92" y="502" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">16 PDF &amp; Excel Reports</text>
+    <text x="92" y="530" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">Tournament Finance</text>
+    <text x="92" y="558" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="500">SQLite Backup &amp; Restore</text>
+
+    <!-- Top Header Bar -->
+    <rect x="268" y="64" width="888" height="58" fill="#FFFFFF"/>
+    <line x1="268" y1="122" x2="1156" y2="122" stroke="#E5E7EB"/>
+    <text x="292" y="98" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="16" font-weight="700">AIPP Open Championship 2026</text>
+    <rect x="556" y="82" width="76" height="22" rx="11" fill="#DCFCE7"/>
+    <text x="594" y="96.5" text-anchor="middle" fill="#15803D" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">ACTIVE</text>
+
+    <!-- Search Bar + Backup Button -->
+    <rect x="760" y="77" width="220" height="32" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="776" y="97" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">Search players, matches... Ctrl+K</text>
+    <rect x="992" y="77" width="140" height="32" rx="8" fill="#15803D"/>
+    <text x="1062" y="97" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12" font-weight="600">Quick Backup</text>
+
+    <!-- KPI Cards Row -->
+    <g transform="translate(292, 142)">
+      <!-- KPI 1 -->
+      <rect x="0" y="0" width="198" height="84" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+      <text x="16" y="26" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">REGISTERED ENTRIES</text>
+      <text x="16" y="58" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="26" font-weight="800">128</text>
+      <text x="72" y="56" fill="#15803D" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">5 Categories</text>
+
+      <!-- KPI 2 -->
+      <rect x="214" y="0" width="198" height="84" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+      <text x="230" y="26" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">MATCHES COMPLETED</text>
+      <text x="230" y="58" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="26" font-weight="800">84 / 123</text>
+      <text x="342" y="56" fill="#0284C7" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">68% Done</text>
+
+      <!-- KPI 3 -->
+      <rect x="428" y="0" width="198" height="84" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+      <text x="444" y="26" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">LIVE COURTS</text>
+      <text x="444" y="58" fill="#15803D" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="26" font-weight="800">4 / 4</text>
+      <circle cx="516" cy="50" r="4.5" fill="#22C55E"/>
+      <text x="526" y="54" fill="#15803D" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">0 Conflicts</text>
+
+      <!-- KPI 4 -->
+      <rect x="642" y="0" width="198" height="84" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+      <text x="658" y="26" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">SQLITE STORAGE</text>
+      <text x="658" y="58" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="22" font-weight="800">WAL OK</text>
+      <text x="752" y="56" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">100% Offline</text>
+    </g>
+
+    <!-- Main Split Panels -->
+    <!-- Left Panel: Live Court Control -->
+    <g transform="translate(292, 244)">
+      <rect x="0" y="0" width="406" height="384" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+      <text x="20" y="30" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="14" font-weight="700">Live Court Control</text>
+      <rect x="308" y="14" width="80" height="24" rx="6" fill="#F0FDF4" stroke="#BBF7D0"/>
+      <text x="348" y="30" text-anchor="middle" fill="#15803D" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">BWF 21/30</text>
+      <line x1="0" y1="46" x2="406" y2="46" stroke="#E5E7EB"/>
+
+      <!-- Court 1 Card -->
+      <rect x="18" y="62" width="370" height="92" rx="8" fill="#F8FAFC" stroke="#BBF7D0"/>
+      <text x="32" y="84" fill="#15803D" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="700">COURT 1 • MS SEMIFINAL</text>
+      <rect x="316" y="70" width="56" height="20" rx="10" fill="#15803D"/>
+      <text x="344" y="84" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10" font-weight="700">LIVE</text>
+      <text x="32" y="112" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="600">R. Pratama (PB Jaya)</text>
+      <text x="304" y="112" fill="#111827" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700">21  14</text>
+      <text x="32" y="136" fill="#4B5563" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="500">A. Nugroho (PB Djarum)</text>
+      <text x="304" y="136" fill="#4B5563" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700">18  12</text>
+
+      <!-- Court 2 Card -->
+      <rect x="18" y="168" width="370" height="92" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <text x="32" y="190" fill="#0284C7" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="700">COURT 2 • MD QUARTERFINAL</text>
+      <rect x="316" y="176" width="56" height="20" rx="10" fill="#E0F2FE"/>
+      <text x="344" y="190" text-anchor="middle" fill="#0369A1" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10" font-weight="700">LIVE</text>
+      <text x="32" y="218" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="600">Fajar / Rian</text>
+      <text x="304" y="218" fill="#111827" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700">21  19</text>
+      <text x="32" y="242" fill="#4B5563" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="500">Kevin / Marcus</text>
+      <text x="304" y="242" fill="#4B5563" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700">16  21</text>
+
+      <!-- Court 3 Card -->
+      <rect x="18" y="274" width="370" height="92" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <text x="32" y="296" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="700">COURT 3 • XD ROUND OF 16</text>
+      <rect x="298" y="282" width="74" height="20" rx="10" fill="#F1F5F9"/>
+      <text x="335" y="296" text-anchor="middle" fill="#475569" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10" font-weight="700">09:30</text>
+      <text x="32" y="324" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="600">D. Ferdinansyah / G. Widjaja</text>
+      <text x="32" y="348" fill="#4B5563" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="500">R. Rivaldy / P. Mentari</text>
+    </g>
+
+    <!-- Right Panel: BWF Bracket & Draw Preview -->
+    <g transform="translate(716, 244)">
+      <rect x="0" y="0" width="416" height="384" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+      <text x="20" y="30" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="14" font-weight="700">BWF Draw &amp; Bracket Engine</text>
+      <rect x="304" y="14" width="94" height="24" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+      <text x="351" y="30" text-anchor="middle" fill="#1D4ED8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">PUBLISHED</text>
+      <line x1="0" y1="46" x2="416" y2="46" stroke="#E5E7EB"/>
+
+      <!-- Column Headers -->
+      <text x="24" y="72" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10.5" font-weight="700">QUARTERFINAL</text>
+      <text x="164" y="72" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10.5" font-weight="700">SEMIFINAL</text>
+      <text x="306" y="72" fill="#15803D" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10.5" font-weight="700">FINAL</text>
+
+      <!-- QF 1 -->
+      <rect x="20" y="88" width="116" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+      <text x="28" y="108" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">[1] R. Pratama</text>
+      <text x="28" y="128" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11">B. Santoso</text>
+
+      <!-- QF 2 -->
+      <rect x="20" y="156" width="116" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+      <text x="28" y="176" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">A. Nugroho</text>
+      <text x="28" y="196" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11">[4] D. Kusuma</text>
+
+      <!-- QF 3 -->
+      <rect x="20" y="232" width="116" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+      <text x="28" y="252" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">[3] K. Wijaya</text>
+      <text x="28" y="272" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11">M. Fauzan</text>
+
+      <!-- QF 4 -->
+      <rect x="20" y="300" width="116" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+      <text x="28" y="320" fill="#6B7280" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11">BYE</text>
+      <text x="28" y="340" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">[2] H. Saputra</text>
+
+      <!-- Connector Lines QF -> SF -->
+      <path d="M136 114 H148 V182 H136 M148 148 H160" stroke="#94A3B8" stroke-width="1.5" fill="none"/>
+      <path d="M136 258 H148 V326 H136 M148 292 H160" stroke="#94A3B8" stroke-width="1.5" fill="none"/>
+
+      <!-- SF 1 -->
+      <rect x="160" y="122" width="116" height="52" rx="6" fill="#F0FDF4" stroke="#22C55E"/>
+      <text x="168" y="142" fill="#15803D" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">R. Pratama</text>
+      <text x="168" y="162" fill="#374151" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11">A. Nugroho</text>
+
+      <!-- SF 2 -->
+      <rect x="160" y="266" width="116" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+      <text x="168" y="286" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">K. Wijaya</text>
+      <text x="168" y="306" fill="#111827" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">H. Saputra</text>
+
+      <!-- Connector Lines SF -> Final -->
+      <path d="M276 148 H288 V292 H276 M288 220 H300" stroke="#15803D" stroke-width="1.6" fill="none"/>
+
+      <!-- Final Box -->
+      <rect x="300" y="192" width="98" height="56" rx="8" fill="#15803D" fill-opacity="0.08" stroke="#15803D" stroke-width="1.5"/>
+      <text x="310" y="214" fill="#14532D" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">TBD (Winner SF1)</text>
+      <text x="310" y="234" fill="#14532D" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="700">TBD (Winner SF2)</text>
+    </g>
+  </g>
+</svg>
