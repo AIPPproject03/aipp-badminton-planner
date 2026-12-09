@@ -611,7 +611,7 @@ export function GroupStageRenderer({
                                   </span>
                                 )}
                                 <span className="font-medium text-[#111827] group-hover:text-[#15803D]">
-                                  {slot.displayName || '—'}
+                                  {slot.displayName || '-'}
                                 </span>
                                 {slot.clubName && (
                                   <span className="text-[#6B7280] ml-1.5">· {slot.clubName}</span>
@@ -631,7 +631,7 @@ export function GroupStageRenderer({
                                 </span>
                               )}
                               <span className="font-medium text-[#111827]">
-                                {slot.displayName || '—'}
+                                {slot.displayName || '-'}
                               </span>
                               {slot.clubName && (
                                 <span className="text-[#6B7280] ml-1.5">· {slot.clubName}</span>

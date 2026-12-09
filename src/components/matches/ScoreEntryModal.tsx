@@ -430,7 +430,7 @@ export function ScoreEntryModal({
                   {auditLog.map((a) => (
                     <li key={a.id} className="text-[#4B5563]">
                       <span className="text-[#111827] font-semibold">{a.action}</span> ·{' '}
-                      {a.previousValue || '—'} → {a.newValue} ({a.actor})
+                      {a.previousValue || '-'} → {a.newValue} ({a.actor})
                     </li>
                   ))}
                 </ul>

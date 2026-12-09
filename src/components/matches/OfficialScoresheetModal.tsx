@@ -204,13 +204,13 @@ export function OfficialScoresheetModal({
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-black">Date:</span>
                       <span className="font-bold whitespace-nowrap">
-                        {formatDateEn(match.scheduledDate) || '—'}
+                        {formatDateEn(match.scheduledDate) || '-'}
                       </span>
                     </div>
                     <div className="flex items-baseline gap-1">
                       <span className="text-black">Time:</span>
                       <span className="font-bold whitespace-nowrap">
-                        {match.scheduledTime || '—'}
+                        {match.scheduledTime || '-'}
                       </span>
                     </div>
                   </div>

@@ -217,7 +217,7 @@ export function TournamentsView({
         <Surface>
           <SectionHeader
             title={`${isId ? 'Turnamen Aktif' : 'Active Tournament'}: ${activeTournament.name}`}
-            subtitle={`${activeTournament.venue || '—'} · ${activeTournament.city || '—'} · ${activeTournament.startDate} – ${activeTournament.endDate}`}
+            subtitle={`${activeTournament.venue || '-'} · ${activeTournament.city || '-'} · ${activeTournament.startDate} – ${activeTournament.endDate}`}
             action={
               <div className="flex items-center gap-2">
                 <Button variant="secondary" size="sm" onClick={() => onNavigate('categories')}>
@@ -379,7 +379,7 @@ export function TournamentsView({
                             {t.name}
                           </p>
                           <p className="text-xs text-[#6B7280] mt-0.5">
-                            {[t.venue, t.city, t.organizer].filter(Boolean).join(' · ') || '—'}
+                            {[t.venue, t.city, t.organizer].filter(Boolean).join(' · ') || '-'}
                           </p>
                         </button>
                       </td>

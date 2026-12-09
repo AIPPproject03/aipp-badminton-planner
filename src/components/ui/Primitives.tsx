@@ -15,16 +15,16 @@ export function Button({
   ...props
 }: ButtonProps) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
+    'inline-flex items-center justify-center gap-2 font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed active:translate-y-[0.5px]';
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs',
-    md: 'px-4 py-2 text-sm',
+    sm: 'min-h-[44px] sm:min-h-[32px] px-3 py-1.5 text-xs',
+    md: 'min-h-[44px] sm:min-h-[38px] px-4 py-2 text-sm',
   };
   const variants = {
-    primary: 'bg-[#15803D] text-white hover:bg-[#166534] border border-transparent',
-    secondary: 'bg-white text-[#111827] hover:bg-[#F3F4F6] border border-[#D1D5DB]',
-    ghost: 'bg-transparent text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] border border-transparent',
-    danger: 'bg-[#B91C1C] text-white hover:bg-[#991B1B] border border-transparent',
+    primary: 'bg-[#15803D] text-white hover:bg-[#166534] border border-[#14532D]/20 shadow-xs',
+    secondary: 'bg-white text-[#111827] hover:bg-[#F3F4F6] border border-[#CBD5E1] shadow-2xs',
+    ghost: 'bg-transparent text-[#374151] hover:text-[#111827] hover:bg-[#EEF2F0] border border-transparent',
+    danger: 'bg-[#B91C1C] text-white hover:bg-[#991B1B] border border-transparent shadow-xs',
   };
 
   return (
@@ -37,14 +37,16 @@ export function Button({
 interface SurfaceProps {
   children: React.ReactNode;
   className?: string;
+  variant?: 'default' | 'elevated' | 'inset';
 }
 
-export function Surface({ children, className = '' }: SurfaceProps) {
-  return (
-    <section className={`bg-white border border-[#E5E7EB] rounded-lg ${className}`}>
-      {children}
-    </section>
-  );
+export function Surface({ children, className = '', variant = 'default' }: SurfaceProps) {
+  const variantStyles = {
+    default: 'bg-white border border-[#E2E8F0] rounded-lg',
+    elevated: 'bg-white border border-[#CBD5E1] rounded-lg shadow-sm',
+    inset: 'bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg',
+  };
+  return <section className={`${variantStyles[variant]} ${className}`}>{children}</section>;
 }
 
 interface SectionHeaderProps {

@@ -438,10 +438,10 @@ export function SettingsView({
                         updateField('currency', e.target.value as UpdateSettingsPayload['currency'])
                       }
                       options={[
-                        { value: 'IDR', label: 'IDR — Rupiah Indonesia (Rp)' },
-                        { value: 'USD', label: 'USD — US Dollar ($)' },
-                        { value: 'MYR', label: 'MYR — Malaysian Ringgit (RM)' },
-                        { value: 'SGD', label: 'SGD — Singapore Dollar (S$)' },
+                        { value: 'IDR', label: 'IDR - Rupiah Indonesia (Rp)' },
+                        { value: 'USD', label: 'USD - US Dollar ($)' },
+                        { value: 'MYR', label: 'MYR - Malaysian Ringgit (RM)' },
+                        { value: 'SGD', label: 'SGD - Singapore Dollar (S$)' },
                       ]}
                     />
                     <SelectField

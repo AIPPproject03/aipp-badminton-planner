@@ -669,7 +669,7 @@ export function DrawsView({
           {/* Draw Control Bar */}
           <Surface className="aipp-bracket-print-hide">
             <SectionHeader
-              title={`${drawOverview.category.code} — ${drawOverview.category.name}`}
+              title={`${drawOverview.category.code} - ${drawOverview.category.name}`}
               subtitle={
                 isId
                   ? `${drawOverview.confirmedEntriesCount} peserta terkonfirmasi · ${draw
@@ -924,7 +924,7 @@ export function DrawsView({
                       {isId ? 'SKEMA PERTANDINGAN & JADWAL RESMI' : 'OFFICIAL DRAW & MATCH SCHEDULE'}
                     </p>
                     <h2 className="text-lg font-bold text-[#111827] mt-0.5">
-                      {drawOverview.category.code} — {drawOverview.category.name}
+                      {drawOverview.category.code} - {drawOverview.category.name}
                     </h2>
                     <p className="text-xs text-[#4B5563]">
                       {activeTournament.name} ·{' '}

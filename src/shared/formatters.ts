@@ -22,7 +22,7 @@ export function formatTimestamp(
   timeFormat: TimeFormatOption = '24h',
   language: LanguageCode = 'id'
 ): string {
-  if (!isoString) return '—';
+  if (!isoString) return '-';
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return isoString;
 
