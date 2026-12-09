@@ -29,6 +29,15 @@ function formatClock(iso: string | null): string {
   return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
 }
 
+function fitHtmlFontSize(text: string, maxWidthPx: number, basePx: number, minPx = 5.5): number {
+  const trimmed = text.trim();
+  if (!trimmed) return basePx;
+  const estWidth = trimmed.length * basePx * 0.56;
+  if (estWidth <= maxWidthPx) return basePx;
+  const scaled = maxWidthPx / (trimmed.length * 0.56);
+  return Math.max(minPx, Math.floor(scaled * 10) / 10);
+}
+
 function splitSide(
   fullDisplay: string | null,
   player1: string | null,
@@ -80,6 +89,9 @@ export function OfficialScoresheetModal({
     match.participantBPlayer2,
     match.participantBClub
   );
+
+  const sideALine1Full = match.participantASeed ? `[${match.participantASeed}] ${sideA.line1}` : sideA.line1;
+  const sideBLine1Full = match.participantBSeed ? `[${match.participantBSeed}] ${sideB.line1}` : sideB.line1;
 
   const eventLabel = match.groupName
     ? `${match.categoryCode} - ${match.groupName}`
@@ -212,14 +224,22 @@ export function OfficialScoresheetModal({
                   <div className="flex items-start shrink-0">
                     <div className="w-5 h-[26px] border border-black border-r-0 bg-white shrink-0" />
                     <div className="w-[166px] border border-black bg-white text-[11px]">
-                      <div className="h-[26px] px-2 flex items-center justify-center border-b border-black font-medium truncate">
-                        {match.participantASeed ? `[${match.participantASeed}] ` : ''}
-                        {sideA.line1 || '\u00A0'}
+                      <div
+                        className="h-[26px] px-1.5 flex items-center justify-center border-b border-black font-medium whitespace-nowrap overflow-hidden"
+                        style={{ fontSize: `${fitHtmlFontSize(sideALine1Full, 154, 11)}px` }}
+                      >
+                        {sideALine1Full || '\u00A0'}
                       </div>
-                      <div className="h-[24px] px-2 flex items-center justify-center border-b border-black truncate">
+                      <div
+                        className="h-[24px] px-1.5 flex items-center justify-center border-b border-black whitespace-nowrap overflow-hidden"
+                        style={{ fontSize: `${fitHtmlFontSize(sideA.line2, 154, 11)}px` }}
+                      >
                         {sideA.line2 || '\u00A0'}
                       </div>
-                      <div className="h-[24px] px-2 flex items-center justify-center text-[10px] truncate">
+                      <div
+                        className="h-[24px] px-1.5 flex items-center justify-center whitespace-nowrap overflow-hidden"
+                        style={{ fontSize: `${fitHtmlFontSize(sideA.line3, 154, 10)}px` }}
+                      >
                         {sideA.line3 || '\u00A0'}
                       </div>
                     </div>
@@ -248,14 +268,22 @@ export function OfficialScoresheetModal({
                   {/* Side B (Shaded Gray) + outer small L/R square */}
                   <div className="flex items-start shrink-0">
                     <div className="w-[166px] border border-black bg-[#C4C4C4] text-[11px]">
-                      <div className="h-[26px] px-2 flex items-center justify-center border-b border-black font-medium truncate">
-                        {match.participantBSeed ? `[${match.participantBSeed}] ` : ''}
-                        {sideB.line1 || '\u00A0'}
+                      <div
+                        className="h-[26px] px-1.5 flex items-center justify-center border-b border-black font-medium whitespace-nowrap overflow-hidden"
+                        style={{ fontSize: `${fitHtmlFontSize(sideBLine1Full, 154, 11)}px` }}
+                      >
+                        {sideBLine1Full || '\u00A0'}
                       </div>
-                      <div className="h-[24px] px-2 flex items-center justify-center border-b border-black truncate">
+                      <div
+                        className="h-[24px] px-1.5 flex items-center justify-center border-b border-black whitespace-nowrap overflow-hidden"
+                        style={{ fontSize: `${fitHtmlFontSize(sideB.line2, 154, 11)}px` }}
+                      >
                         {sideB.line2 || '\u00A0'}
                       </div>
-                      <div className="h-[24px] px-2 flex items-center justify-center text-[10px] truncate">
+                      <div
+                        className="h-[24px] px-1.5 flex items-center justify-center whitespace-nowrap overflow-hidden"
+                        style={{ fontSize: `${fitHtmlFontSize(sideB.line3, 154, 10)}px` }}
+                      >
                         {sideB.line3 || '\u00A0'}
                       </div>
                     </div>
@@ -324,7 +352,10 @@ export function OfficialScoresheetModal({
                   <tbody>
                     {/* Side A Row 1 (Player 1) */}
                     <tr className="h-[17px] bg-white">
-                      <td className="w-[148px] border border-black px-1.5 truncate leading-none">
+                      <td
+                        className="w-[148px] border border-black px-1 whitespace-nowrap overflow-hidden leading-none"
+                        style={{ fontSize: `${fitHtmlFontSize(sideA.line1, 138, 9.5)}px` }}
+                      >
                         {sideA.line1}
                       </td>
                       <td className="w-[22px] border border-black" />
@@ -334,7 +365,10 @@ export function OfficialScoresheetModal({
                     </tr>
                     {/* Side A Row 2 (Partner / Blank for Singles) */}
                     <tr className="h-[17px] bg-white">
-                      <td className="border border-black border-b-[1.5px] px-1.5 truncate leading-none">
+                      <td
+                        className="border border-black border-b-[1.5px] px-1 whitespace-nowrap overflow-hidden leading-none"
+                        style={{ fontSize: `${fitHtmlFontSize(sideA.line2, 138, 9.5)}px` }}
+                      >
                         {sideA.line2}
                       </td>
                       <td className="border border-black border-b-[1.5px]" />
@@ -344,7 +378,10 @@ export function OfficialScoresheetModal({
                     </tr>
                     {/* Side B Row 3 (Player 1 - Shaded Gray) */}
                     <tr className="h-[17px] bg-[#C4C4C4]">
-                      <td className="border border-black px-1.5 truncate leading-none">
+                      <td
+                        className="border border-black px-1 whitespace-nowrap overflow-hidden leading-none"
+                        style={{ fontSize: `${fitHtmlFontSize(sideB.line1, 138, 9.5)}px` }}
+                      >
                         {sideB.line1}
                       </td>
                       <td className="border border-black" />
@@ -354,7 +391,10 @@ export function OfficialScoresheetModal({
                     </tr>
                     {/* Side B Row 4 (Partner - Shaded Gray) */}
                     <tr className="h-[17px] bg-[#C4C4C4]">
-                      <td className="border border-black px-1.5 truncate leading-none">
+                      <td
+                        className="border border-black px-1 whitespace-nowrap overflow-hidden leading-none"
+                        style={{ fontSize: `${fitHtmlFontSize(sideB.line2, 138, 9.5)}px` }}
+                      >
                         {sideB.line2}
                       </td>
                       <td className="border border-black" />

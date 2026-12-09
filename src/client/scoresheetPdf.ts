@@ -161,13 +161,20 @@ export async function generateOfficialScoresheetsPdf(
         color: black,
       });
     }
+    const fitFontSize = (text: string, maxWidth: number, startSize: number, minSize = 4.0): number => {
+      let current = startSize;
+      while (current > minSize && fontRegular.widthOfTextAtSize(text, current) > maxWidth) {
+        current = Number((current - 0.25).toFixed(2));
+      }
+      return current;
+    };
     const drawCenteredInRow = (text: string, x: number, w: number, rowIndex: number, size = 9.5) => {
       if (!text) return;
-      const truncated = text.length > 26 ? `${text.slice(0, 25)}…` : text;
-      const tw = fontRegular.widthOfTextAtSize(truncated, size);
+      const fittedSize = fitFontSize(text, w - 8, size, 4.5);
+      const tw = fontRegular.widthOfTextAtSize(text, fittedSize);
       const tx = x + Math.max(4, (w - tw) / 2);
-      const ty = boxTopY - (rowIndex + 1) * rowH + 5.5;
-      page.drawText(truncated, { x: tx, y: ty, size, font: fontRegular, color: black });
+      const ty = boxTopY - (rowIndex + 1) * rowH + (rowH - fittedSize * 0.72) / 2;
+      page.drawText(text, { x: tx, y: ty, size: fittedSize, font: fontRegular, color: black });
     };
     const sideALine1 = match.participantASeed ? `[${match.participantASeed}] ${sideA.line1}` : sideA.line1;
     drawCenteredInRow(sideALine1, sideAX, sideBoxW, 0, 9.5);
@@ -306,10 +313,18 @@ export async function generateOfficialScoresheetsPdf(
     const RALLY_COLS = 35;
     const CELL_W = (CONTENT_W - NAME_COL_W - SR_COL_W) / RALLY_COLS;
 
-    const shortA1 = sideA.line1.length > 22 ? `${sideA.line1.slice(0, 21)}…` : sideA.line1;
-    const shortA2 = sideA.line2.length > 22 ? `${sideA.line2.slice(0, 21)}…` : sideA.line2;
-    const shortB1 = sideB.line1.length > 22 ? `${sideB.line1.slice(0, 21)}…` : sideB.line1;
-    const shortB2 = sideB.line2.length > 22 ? `${sideB.line2.slice(0, 21)}…` : sideB.line2;
+    const drawBandName = (name: string, rowBottomY: number) => {
+      if (!name) return;
+      const fittedSize = fitFontSize(name, NAME_COL_W - 7, 7.5, 4.0);
+      const ty = rowBottomY + (ROW_H - fittedSize * 0.72) / 2;
+      page.drawText(name, {
+        x: MARGIN_X + 3.5,
+        y: ty,
+        size: fittedSize,
+        font: fontRegular,
+        color: black,
+      });
+    };
 
     for (let band = 0; band < BAND_COUNT; band += 1) {
       const bTop = gridTopY - band * (BAND_H + BAND_GAP);
@@ -372,43 +387,11 @@ export async function generateOfficialScoresheetsPdf(
         });
       }
 
-      // Draw participant names inside each band
-      if (shortA1) {
-        page.drawText(shortA1, {
-          x: MARGIN_X + 4,
-          y: bTop - ROW_H + 3.8,
-          size: 7.5,
-          font: fontRegular,
-          color: black,
-        });
-      }
-      if (shortA2) {
-        page.drawText(shortA2, {
-          x: MARGIN_X + 4,
-          y: bTop - 2 * ROW_H + 3.8,
-          size: 7.5,
-          font: fontRegular,
-          color: black,
-        });
-      }
-      if (shortB1) {
-        page.drawText(shortB1, {
-          x: MARGIN_X + 4,
-          y: bTop - 3 * ROW_H + 3.8,
-          size: 7.5,
-          font: fontRegular,
-          color: black,
-        });
-      }
-      if (shortB2) {
-        page.drawText(shortB2, {
-          x: MARGIN_X + 4,
-          y: bTop - 4 * ROW_H + 3.8,
-          size: 7.5,
-          font: fontRegular,
-          color: black,
-        });
-      }
+      // Draw full participant names inside each band (auto-scaled to fit without truncation)
+      drawBandName(sideA.line1, bTop - ROW_H);
+      drawBandName(sideA.line2, bTop - 2 * ROW_H);
+      drawBandName(sideB.line1, bTop - 3 * ROW_H);
+      drawBandName(sideB.line2, bTop - 4 * ROW_H);
     }
 
     // --- 6. BOTTOM SIGNATURE LINE ---
