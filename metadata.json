@@ -1,0 +1,6 @@
+{
+  "name": "AIPP Badminton Planner",
+  "description": "Professional desktop badminton tournament management system with persistent SQLite storage, automated draws, scheduling, scoring, and official reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

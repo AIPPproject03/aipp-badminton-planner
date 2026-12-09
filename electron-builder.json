@@ -1,0 +1,55 @@
+{
+  "appId": "com.aipp.badmintonplanner",
+  "productName": "AIPP Badminton Planner",
+  "copyright": "Copyright © 2026 AIPP Sports Systems",
+  "directories": {
+    "output": "release",
+    "buildResources": "build"
+  },
+  "files": [
+    "dist/**/*",
+    "dist-electron/**/*",
+    "package.json",
+    "!dist/**/*.map",
+    "!dist-electron/**/*.map"
+  ],
+  "asar": true,
+  "asarUnpack": [
+    "node_modules/better-sqlite3/**/*"
+  ],
+  "win": {
+    "icon": "build/icon.ico",
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "artifactName": "AIPP-Badminton-Planner-${version}-${arch}-Setup.${ext}"
+  },
+  "portable": {
+    "artifactName": "AIPP-Badminton-Planner-Portable-${version}.exe"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "AIPP Badminton Planner",
+    "menuCategory": "Sports Management",
+    "installerIcon": "build/icon.ico",
+    "uninstallerIcon": "build/icon.ico",
+    "installerHeaderIcon": "build/icon.ico",
+    "deleteAppDataOnUninstall": false
+  },
+  "linux": {
+    "icon": "build/icon.png",
+    "category": "Utility",
+    "target": ["dir"]
+  }
+}
