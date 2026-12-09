@@ -32,7 +32,7 @@ import {
 import { DomainValidationError } from './tournamentDataService';
 
 export class DrawService {
-  constructor(private readonly dbManager: DatabaseManager) {}
+  constructor(private readonly dbManager: DatabaseManager) { }
 
   private get db(): Database.Database {
     return this.dbManager.getConnection();
@@ -283,10 +283,13 @@ export class DrawService {
           ea.seed_number AS participant_a_seed,
           eb.display_name AS participant_b_name,
           COALESCE(eb.club_name_snapshot, '') AS participant_b_club,
-          eb.seed_number AS participant_b_seed
+          eb.seed_number AS participant_b_seed,
+          ct.court_number AS court_number,
+          ct.name AS court_name
         FROM matches m
         LEFT JOIN entries ea ON ea.id = m.participant_a_entry_id
         LEFT JOIN entries eb ON eb.id = m.participant_b_entry_id
+        LEFT JOIN courts ct ON ct.id = m.court_id
         WHERE m.category_id = ?
         ORDER BY m.bracket_section ASC, COALESCE(m.group_name, '') ASC, m.round_number ASC, m.match_order ASC
         `
@@ -324,6 +327,10 @@ export class DrawService {
       isBye: Number(m.is_bye) === 1,
       status: String(m.status) as MatchStatus,
       scoreSummary: m.score_summary ? String(m.score_summary) : null,
+      courtNumber: m.court_number === null || m.court_number === undefined ? null : Number(m.court_number),
+      courtName: m.court_name ? String(m.court_name) : null,
+      scheduledDate: m.scheduled_date ? String(m.scheduled_date) : null,
+      scheduledTime: m.scheduled_time ? String(m.scheduled_time) : null,
       notes: String(m.notes ?? ''),
     }));
 
@@ -437,11 +444,11 @@ export class DrawService {
         `
       )
       .all(category.id) as Array<{
-      id: number;
-      display_name: string;
-      club_name_snapshot: string;
-      seed_number: number | null;
-    }>;
+        id: number;
+        display_name: string;
+        club_name_snapshot: string;
+        seed_number: number | null;
+      }>;
 
     const participants: DrawParticipantInput[] = confirmedEntries.map((e) => ({
       entryId: e.id,
@@ -997,14 +1004,14 @@ export class DrawService {
       )
       .get(matchId) as
       | {
-          id: number;
-          participant_a_entry_id: number | null;
-          participant_b_entry_id: number | null;
-          next_match_id: number | null;
-          next_match_slot: 'A' | 'B' | null;
-          loser_next_match_id: number | null;
-          loser_next_match_slot: 'A' | 'B' | null;
-        }
+        id: number;
+        participant_a_entry_id: number | null;
+        participant_b_entry_id: number | null;
+        next_match_id: number | null;
+        next_match_slot: 'A' | 'B' | null;
+        loser_next_match_id: number | null;
+        loser_next_match_slot: 'A' | 'B' | null;
+      }
       | undefined;
 
     if (!match) {

@@ -544,6 +544,10 @@ export interface DrawMatchRecord {
   isBye: boolean;
   status: MatchStatus;
   scoreSummary: string | null;
+  courtNumber: number | null;
+  courtName: string | null;
+  scheduledDate: string | null;
+  scheduledTime: string | null;
   notes: string;
 }
 

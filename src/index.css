@@ -17,6 +17,7 @@
 }
 
 @layer base {
+
   html,
   body {
     font-family: var(--font-sans);
@@ -42,6 +43,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -78,5 +80,26 @@
     margin: 0 !important;
     border: none !important;
     box-shadow: none !important;
+  }
+
+  body.aipp-printing-bracket aside,
+  body.aipp-printing-bracket header,
+  body.aipp-printing-bracket .aipp-bracket-print-hide {
+    display: none !important;
+  }
+
+  body.aipp-printing-bracket main {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.aipp-printing-bracket .aipp-bracket-print-root {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }

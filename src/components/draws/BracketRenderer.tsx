@@ -1,11 +1,32 @@
 import React, { useMemo } from 'react';
-import { ArrowLeftRight, Check, ClipboardEdit, Printer } from 'lucide-react';
+import { ArrowLeftRight, CalendarClock, Check, ClipboardEdit, Printer } from 'lucide-react';
 import type {
   DrawMatchRecord,
   DrawSlotRecord,
   GroupStandingRow,
   LanguageCode,
 } from '../../shared/types';
+
+function formatShortDateId(isoDate: string | null): string {
+  if (!isoDate) return '';
+  const parts = isoDate.slice(0, 10).split('-');
+  if (parts.length !== 3) return isoDate;
+  return `${parts[2]}/${parts[1]}`;
+}
+
+function formatBracketSchedule(
+  match: Pick<DrawMatchRecord, 'scheduledDate' | 'scheduledTime' | 'courtNumber' | 'isBye'>,
+  lang: LanguageCode
+): string | null {
+  if (match.isBye) return null;
+  const parts: string[] = [];
+  if (match.scheduledDate) parts.push(formatShortDateId(match.scheduledDate));
+  if (match.scheduledTime) parts.push(match.scheduledTime);
+  if (match.courtNumber !== null && match.courtNumber !== undefined) {
+    parts.push(lang === 'id' ? `Lap ${match.courtNumber}` : `Ct ${match.courtNumber}`);
+  }
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
 
 function localizedRoundHeading(roundLabel: string, lang: LanguageCode): string {
   const isId = lang === 'id';
@@ -62,13 +83,12 @@ function MatchSlotRow({
 
   const content = (
     <div
-      className={`flex items-center justify-between gap-2 px-3 py-2 text-xs transition-colors ${
-        isSelected
+      className={`flex items-center justify-between gap-2 px-3 py-2 text-xs transition-colors ${isSelected
           ? 'bg-[#DCFCE7] ring-2 ring-inset ring-[#15803D]'
           : isWinner
             ? 'bg-[#F0FDF4]'
             : 'bg-white'
-      } ${canClick ? 'hover:bg-[#F9FAFB] cursor-pointer' : ''}`}
+        } ${canClick ? 'hover:bg-[#F9FAFB] cursor-pointer' : ''}`}
     >
       <div className="min-w-0 flex items-center gap-2">
         {seed !== null && (
@@ -78,15 +98,14 @@ function MatchSlotRow({
         )}
         <div className="min-w-0">
           <p
-            className={`truncate ${
-              isByeSlot
+            className={`truncate ${isByeSlot
                 ? 'italic text-[#9CA3AF] font-normal'
                 : name
                   ? isWinner
                     ? 'font-semibold text-[#14532D]'
                     : 'font-medium text-[#111827]'
                   : 'text-[#9CA3AF]'
-            }`}
+              }`}
           >
             {isByeSlot ? 'BYE' : name || tbdLabel}
           </p>
@@ -183,7 +202,7 @@ export function KnockoutBracket({
 
   if (rounds.length === 0) return null;
 
-  const baseCardHeight = compact ? 84 : 96;
+  const baseCardHeight = compact ? 104 : 116;
   const baseGap = compact ? 14 : 20;
   const unitHeight = baseCardHeight + baseGap;
   const firstRoundCount = rounds[0]?.matches.length ?? 1;
@@ -196,7 +215,7 @@ export function KnockoutBracket({
         </div>
       )}
 
-      <div className="overflow-x-auto pb-3">
+      <div className="overflow-x-auto pb-3 print:overflow-visible print:pb-0">
         <div className="inline-flex items-stretch gap-7 min-w-full">
           {rounds.map((round, rIdx) => {
             // For losers brackets where consecutive rounds keep equal match count, compute spacing from actual ratio
@@ -239,9 +258,8 @@ export function KnockoutBracket({
                         className="relative flex items-center"
                       >
                         <div
-                          className={`w-full border rounded-md overflow-hidden bg-white ${
-                            m.isBye ? 'border-[#E5E7EB] opacity-80' : 'border-[#D1D5DB]'
-                          }`}
+                          className={`w-full border rounded-md overflow-hidden bg-white ${m.isBye ? 'border-[#E5E7EB] opacity-80' : 'border-[#D1D5DB]'
+                            }`}
                         >
                           {/* Match Top Bar */}
                           <div className="flex items-center justify-between gap-1.5 px-2.5 py-1 bg-[#F9FAFB] border-b border-[#E5E7EB] text-[11px]">
@@ -254,7 +272,7 @@ export function KnockoutBracket({
                                 : m.scoreSummary || m.notes || m.roundLabel}
                             </span>
                             {!m.isBye && !swapMode && (onPrintScoresheet || onEditScore) && (
-                              <span className="inline-flex items-center gap-0.5 shrink-0 ml-1">
+                              <span className="inline-flex items-center gap-0.5 shrink-0 ml-1 print:hidden">
                                 {onPrintScoresheet && (
                                   <button
                                     type="button"
@@ -322,6 +340,26 @@ export function KnockoutBracket({
                             onSelectSlot={onSelectSlot}
                             tbdLabel={tbd}
                           />
+
+                          {!m.isBye && (
+                            <div className="flex items-center justify-between gap-1.5 px-2.5 py-1 bg-[#F9FAFB] border-t border-[#E5E7EB] text-[10px]">
+                              <span className="inline-flex items-center gap-1 font-mono tabular-nums truncate">
+                                <CalendarClock
+                                  className="w-3 h-3 text-[#6B7280] shrink-0"
+                                  aria-hidden="true"
+                                />
+                                {formatBracketSchedule(m, language) ? (
+                                  <span className="font-semibold text-[#14532D]">
+                                    {formatBracketSchedule(m, language)}
+                                  </span>
+                                ) : (
+                                  <span className="text-[#9CA3AF]">
+                                    {isId ? 'Jadwal belum diatur' : 'Schedule TBD'}
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                          )}
                         </div>
 
                         {/* Horizontal right connector tick into next round */}
@@ -358,7 +396,7 @@ export function KnockoutBracket({
                       {thirdPlaceMatch.scoreSummary || (isId ? 'Juara 3' : '3rd Place')}
                     </span>
                     {!swapMode && (onPrintScoresheet || onEditScore) && (
-                      <span className="inline-flex items-center gap-0.5 shrink-0 ml-1">
+                      <span className="inline-flex items-center gap-0.5 shrink-0 ml-1 print:hidden">
                         {onPrintScoresheet && (
                           <button
                             type="button"
@@ -401,7 +439,7 @@ export function KnockoutBracket({
                     isByeSlot={false}
                     isWinner={Boolean(
                       thirdPlaceMatch.winnerEntryId &&
-                        thirdPlaceMatch.winnerEntryId === thirdPlaceMatch.participantAEntryId
+                      thirdPlaceMatch.winnerEntryId === thirdPlaceMatch.participantAEntryId
                     )}
                     swapMode={false}
                     selectedSlotId={null}
@@ -415,12 +453,26 @@ export function KnockoutBracket({
                     isByeSlot={false}
                     isWinner={Boolean(
                       thirdPlaceMatch.winnerEntryId &&
-                        thirdPlaceMatch.winnerEntryId === thirdPlaceMatch.participantBEntryId
+                      thirdPlaceMatch.winnerEntryId === thirdPlaceMatch.participantBEntryId
                     )}
                     swapMode={false}
                     selectedSlotId={null}
                     tbdLabel={isId ? 'Kalah SF 2' : 'SF 2 Loser'}
                   />
+                  <div className="flex items-center justify-between gap-1.5 px-2.5 py-1 bg-[#F9FAFB] border-t border-[#E5E7EB] text-[10px]">
+                    <span className="inline-flex items-center gap-1 font-mono tabular-nums truncate">
+                      <CalendarClock className="w-3 h-3 text-[#6B7280] shrink-0" aria-hidden="true" />
+                      {formatBracketSchedule(thirdPlaceMatch, language) ? (
+                        <span className="font-semibold text-[#14532D]">
+                          {formatBracketSchedule(thirdPlaceMatch, language)}
+                        </span>
+                      ) : (
+                        <span className="text-[#9CA3AF]">
+                          {isId ? 'Jadwal belum diatur' : 'Schedule TBD'}
+                        </span>
+                      )}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -566,9 +618,8 @@ export function GroupStageRenderer({
                                 )}
                               </span>
                               <ArrowLeftRight
-                                className={`w-3.5 h-3.5 shrink-0 ${
-                                  isSelected ? 'text-[#15803D]' : 'text-[#9CA3AF]'
-                                }`}
+                                className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-[#15803D]' : 'text-[#9CA3AF]'
+                                  }`}
                                 aria-hidden="true"
                               />
                             </button>
@@ -648,11 +699,16 @@ export function GroupStageRenderer({
                             </span>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
+                            {formatBracketSchedule(m, language) && (
+                              <span className="font-mono tabular-nums text-[10px] font-semibold text-[#14532D] bg-[#F0FDF4] border border-[#BBF7D0] px-1.5 py-0.5 rounded">
+                                {formatBracketSchedule(m, language)}
+                              </span>
+                            )}
                             <span className="font-mono tabular-nums text-[11px] text-[#6B7280]">
                               {m.scoreSummary || (isId ? 'Terjadwal' : 'Scheduled')}
                             </span>
                             {!swapMode && (onPrintScoresheet || onEditScore) && (
-                              <span className="inline-flex items-center gap-0.5">
+                              <span className="inline-flex items-center gap-0.5 print:hidden">
                                 {onPrintScoresheet && (
                                   <button
                                     type="button"

@@ -8,7 +8,9 @@
   "main": "dist-electron/electron/main.js",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/ensure-node-sqlite.mjs",
     "dev": "tsx server.ts",
+    "prestart": "node scripts/ensure-node-sqlite.mjs",
     "start": "tsx server.ts",
     "build": "vite build",
     "build:electron": "vite build && tsc -p tsconfig.electron.json && node scripts/prepare-electron.mjs",
@@ -16,6 +18,7 @@
     "dist:win": "npm run build:electron && electron-builder --win nsis --config electron-builder.json",
     "dist:win:portable": "npm run build:electron && electron-builder --win portable --config electron-builder.json",
     "dist:dir": "npm run build:electron && electron-builder --dir --config electron-builder.json",
+    "pretest": "node scripts/ensure-node-sqlite.mjs",
     "test": "tsx --test src/server/**/*.test.ts src/shared/**/*.test.ts electron/**/*.test.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist dist-electron release",

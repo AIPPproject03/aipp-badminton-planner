@@ -12,6 +12,7 @@ import {
   Unlock,
 } from 'lucide-react';
 import { aippApi } from '../../client/api';
+import { generateBracketSchedulePdf } from '../../client/bracketPdf';
 import { downloadBinaryFile } from '../../client/download';
 import { generateOfficialScoresheetsPdf } from '../../client/scoresheetPdf';
 import type {
@@ -107,6 +108,7 @@ export function DrawsView({
   const [scoresheetMatch, setScoresheetMatch] = useState<OperationalMatchRecord | null>(null);
   const [scoreEntryMatch, setScoreEntryMatch] = useState<OperationalMatchRecord | null>(null);
   const [downloadingBatchPdf, setDownloadingBatchPdf] = useState(false);
+  const [downloadingBracketPdf, setDownloadingBracketPdf] = useState(false);
 
   // Keep selectedCategoryId valid when switching tournaments
   useEffect(() => {
@@ -390,6 +392,46 @@ export function DrawsView({
     }
   };
 
+  const handleDownloadBracketPdf = async () => {
+    if (!activeTournament || !drawOverview || !drawOverview.draw) return;
+    setDownloadingBracketPdf(true);
+    try {
+      const bytes = await generateBracketSchedulePdf(activeTournament, drawOverview, {
+        organizationName: settings.organizationName,
+        language: settings.language,
+      });
+      const safeCode = drawOverview.category.code.replace(/[^A-Za-z0-9_-]+/g, '_');
+      const safeTournament = activeTournament.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'turnamen';
+      downloadBinaryFile(`Skema_Jadwal_${safeCode}_${safeTournament}.pdf`, bytes, 'application/pdf');
+      onNotify(
+        'success',
+        isId
+          ? `PDF Skema & Jadwal (${drawOverview.category.code}) berhasil diunduh.`
+          : `Downloaded Draw & Schedule PDF (${drawOverview.category.code}).`
+      );
+    } catch (err) {
+      onNotify('error', err instanceof Error ? err.message : 'Failed to build bracket PDF');
+    } finally {
+      setDownloadingBracketPdf(false);
+    }
+  };
+
+  const handlePrintBracket = () => {
+    document.body.classList.add('aipp-printing-bracket');
+    const cleanup = () => {
+      document.body.classList.remove('aipp-printing-bracket');
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.print();
+    window.setTimeout(() => {
+      document.body.classList.remove('aipp-printing-bracket');
+    }, 1000);
+  };
+
   if (!activeTournament) {
     return (
       <Surface className="p-10 text-center space-y-3 max-w-xl">
@@ -451,7 +493,7 @@ export function DrawsView({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="aipp-bracket-print-hide flex flex-wrap items-end justify-between gap-4">
         <div className="flex-1 min-w-[260px] max-w-2xl">
           <h1 className="text-xl font-bold text-[#111827] tracking-[-0.02em]">
             {isId ? 'Undian & Bagan Pertandingan' : 'Draws & Competition Brackets'}
@@ -463,7 +505,7 @@ export function DrawsView({
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <select
             aria-label={isId ? 'Pilih Turnamen Aktif' : 'Select Active Tournament'}
             value={activeTournament.id}
@@ -482,6 +524,23 @@ export function DrawsView({
               <Button
                 variant="secondary"
                 size="sm"
+                onClick={() => void handleDownloadBracketPdf()}
+                disabled={downloadingBracketPdf}
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {downloadingBracketPdf
+                    ? isId
+                      ? 'Menyiapkan PDF...'
+                      : 'Building PDF...'
+                    : isId
+                      ? 'PDF Skema & Jadwal'
+                      : 'Draw & Schedule PDF'}
+                </span>
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => void handleDownloadCategoryScoresheets()}
                 disabled={downloadingBatchPdf}
               >
@@ -496,9 +555,9 @@ export function DrawsView({
                       : 'Scoresheets PDF'}
                 </span>
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => window.print()}>
+              <Button variant="secondary" size="sm" onClick={handlePrintBracket}>
                 <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{isId ? 'Cetak Bagan' : 'Print Draw'}</span>
+                <span>{isId ? 'Cetak Skema' : 'Print Draw'}</span>
               </Button>
             </>
           )}
@@ -506,7 +565,7 @@ export function DrawsView({
       </div>
 
       {/* Category Readiness Selector Strip */}
-      <Surface>
+      <Surface className="aipp-bracket-print-hide">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -522,26 +581,25 @@ export function DrawsView({
               {(summaries.length > 0
                 ? summaries
                 : categories.map((c) => ({
-                    categoryId: c.id,
-                    categoryCode: c.code,
-                    categoryName: c.name,
-                    eventType: c.eventType,
-                    competitionFormat: c.competitionFormat,
-                    confirmedEntriesCount: c.confirmedEntryCount,
-                    drawStatus: c.drawPublished ? ('published' as const) : ('none' as const),
-                    drawSize: 0,
-                    byeCount: 0,
-                    matchCount: 0,
-                    completedMatchCount: 0,
-                  }))
+                  categoryId: c.id,
+                  categoryCode: c.code,
+                  categoryName: c.name,
+                  eventType: c.eventType,
+                  competitionFormat: c.competitionFormat,
+                  confirmedEntriesCount: c.confirmedEntryCount,
+                  drawStatus: c.drawPublished ? ('published' as const) : ('none' as const),
+                  drawSize: 0,
+                  byeCount: 0,
+                  matchCount: 0,
+                  completedMatchCount: 0,
+                }))
               ).map((item) => {
                 const isSelected = selectedCategoryId === item.categoryId;
                 return (
                   <tr
                     key={item.categoryId}
-                    className={`transition-colors ${
-                      isSelected ? 'bg-[#F0FDF4]/70' : 'hover:bg-[#F9FAFB]'
-                    }`}
+                    className={`transition-colors ${isSelected ? 'bg-[#F0FDF4]/70' : 'hover:bg-[#F9FAFB]'
+                      }`}
                   >
                     <td className="py-3 px-5">
                       <button
@@ -553,11 +611,10 @@ export function DrawsView({
                           {item.categoryCode}
                         </span>
                         <span
-                          className={`text-sm ${
-                            isSelected
+                          className={`text-sm ${isSelected
                               ? 'font-semibold text-[#111827]'
                               : 'font-medium text-[#374151] group-hover:text-[#111827]'
-                          }`}
+                            }`}
                         >
                           {item.categoryName}
                         </span>
@@ -610,21 +667,19 @@ export function DrawsView({
       ) : (
         <>
           {/* Draw Control Bar */}
-          <Surface>
+          <Surface className="aipp-bracket-print-hide">
             <SectionHeader
               title={`${drawOverview.category.code} — ${drawOverview.category.name}`}
               subtitle={
                 isId
-                  ? `${drawOverview.confirmedEntriesCount} peserta terkonfirmasi · ${
-                      draw
-                        ? `Bagan ${draw.drawSize} · ${draw.byeCount} bye · ${realMatchCount} pertandingan`
-                        : 'Siap untuk diundi'
-                    }`
-                  : `${drawOverview.confirmedEntriesCount} confirmed entries · ${
-                      draw
-                        ? `Draw size ${draw.drawSize} · ${draw.byeCount} byes · ${realMatchCount} matches`
-                        : 'Ready to generate draw'
-                    }`
+                  ? `${drawOverview.confirmedEntriesCount} peserta terkonfirmasi · ${draw
+                    ? `Bagan ${draw.drawSize} · ${draw.byeCount} bye · ${realMatchCount} pertandingan`
+                    : 'Siap untuk diundi'
+                  }`
+                  : `${drawOverview.confirmedEntriesCount} confirmed entries · ${draw
+                    ? `Draw size ${draw.drawSize} · ${draw.byeCount} byes · ${realMatchCount} matches`
+                    : 'Ready to generate draw'
+                  }`
               }
               action={
                 <div className="flex flex-wrap items-center gap-2">
@@ -688,181 +743,217 @@ export function DrawsView({
 
             {(!isPublished || actionError || swapMode || drawOverview.confirmedEntriesCount < 2) && (
               <div className="p-5 space-y-4">
-              {actionError && (
-                <div
-                  role="alert"
-                  className="px-3.5 py-2.5 text-xs text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-md"
-                >
-                  {actionError}
-                </div>
-              )}
-
-              {swapMode && (
-                <div className="px-3.5 py-2.5 text-xs bg-[#F0FDF4] border border-[#BBF7D0] text-[#14532D] rounded-md flex items-center justify-between gap-3">
-                  <span>
-                    {selectedSlot
-                      ? isId
-                        ? `Slot dipilih: ${selectedSlot.groupName} #${selectedSlot.slotNumber} (${selectedSlot.isBye ? 'BYE' : selectedSlot.displayName}). Klik slot tujuan untuk menukar posisi.`
-                        : `Selected: ${selectedSlot.groupName} #${selectedSlot.slotNumber} (${selectedSlot.isBye ? 'BYE' : selectedSlot.displayName}). Click a second slot to swap.`
-                      : isId
-                        ? 'Mode Tukar Slot aktif: klik dua slot peserta/bye pada Babak 1 atau Grup untuk menukar posisi secara manual.'
-                        : 'Manual Swap Mode active: click any two Round 1 or Group slots to swap positions.'}
-                  </span>
-                  {selectedSlot && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedSlot(null)}
-                      className="font-semibold underline shrink-0"
-                    >
-                      {isId ? 'Batal Pilihan' : 'Clear'}
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {/* Generator Controls (visible when unlocked) */}
-              {!isPublished && (
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-                  <div className="md:col-span-4">
-                    <SelectField
-                      label={isId ? 'Format Kompetisi' : 'Competition Format'}
-                      value={format}
-                      onChange={(e) => {
-                        const nextFormat = e.target.value as CompetitionFormat;
-                        setFormat(nextFormat);
-                        if (nextFormat === 'group_knockout') {
-                          setGroupCount((prev) => Math.max(2, prev));
-                          setQualifiersPerGroup((prev) => Math.max(2, prev));
-                        }
-                      }}
-                      options={(Object.keys(FORMAT_LABELS) as CompetitionFormat[]).map((k) => ({
-                        value: k,
-                        label: FORMAT_LABELS[k][isId ? 'id' : 'en'],
-                      }))}
-                    />
-                  </div>
-                  <div className="md:col-span-3">
-                    <SelectField
-                      label={isId ? 'Aturan Seeding' : 'Seeding Rule'}
-                      value={seedingRule}
-                      onChange={(e) => setSeedingRule(e.target.value as SeedingRule)}
-                      options={[
-                        {
-                          value: 'standard',
-                          label: isId ? 'BWF Standar + Pisah Klub' : 'BWF Standard + Club Split',
-                        },
-                        {
-                          value: 'manual',
-                          label: isId ? 'Urutan Manual' : 'Manual Order',
-                        },
-                        {
-                          value: 'random',
-                          label: isId ? 'Acak Penuh' : 'Full Random',
-                        },
-                      ]}
-                    />
-                  </div>
-
-                  {format === 'group_knockout' && (
-                    <>
-                      <div className="md:col-span-1">
-                        <InputField
-                          label={isId ? 'Grup' : 'Groups'}
-                          type="number"
-                          min={2}
-                          max={16}
-                          value={groupCount}
-                          onChange={(e) => setGroupCount(Math.max(1, Number(e.target.value)))}
-                        />
-                      </div>
-                      <div className="md:col-span-1">
-                        <InputField
-                          label={isId ? 'Lolos' : 'Qual.'}
-                          type="number"
-                          min={1}
-                          max={8}
-                          value={qualifiersPerGroup}
-                          onChange={(e) =>
-                            setQualifiersPerGroup(Math.max(1, Number(e.target.value)))
-                          }
-                        />
-                      </div>
-                    </>
-                  )}
-
+                {actionError && (
                   <div
-                    className={`flex items-center justify-end gap-2 ${
-                      format === 'group_knockout' ? 'md:col-span-3' : 'md:col-span-5'
-                    }`}
+                    role="alert"
+                    className="px-3.5 py-2.5 text-xs text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-md"
                   >
-                    {(format === 'single_elimination' ||
-                      format === 'group_knockout' ||
-                      format === 'custom') && (
-                      <label className="inline-flex items-center gap-2 text-xs text-[#374151] mr-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={thirdPlacePlayoff}
-                          onChange={(e) => setThirdPlacePlayoff(e.target.checked)}
-                          className="h-4 w-4 rounded border-[#D1D5DB] text-[#15803D]"
-                        />
-                        <span>{isId ? 'Juara 3' : '3rd Place'}</span>
-                      </label>
+                    {actionError}
+                  </div>
+                )}
+
+                {swapMode && (
+                  <div className="px-3.5 py-2.5 text-xs bg-[#F0FDF4] border border-[#BBF7D0] text-[#14532D] rounded-md flex items-center justify-between gap-3">
+                    <span>
+                      {selectedSlot
+                        ? isId
+                          ? `Slot dipilih: ${selectedSlot.groupName} #${selectedSlot.slotNumber} (${selectedSlot.isBye ? 'BYE' : selectedSlot.displayName}). Klik slot tujuan untuk menukar posisi.`
+                          : `Selected: ${selectedSlot.groupName} #${selectedSlot.slotNumber} (${selectedSlot.isBye ? 'BYE' : selectedSlot.displayName}). Click a second slot to swap.`
+                        : isId
+                          ? 'Mode Tukar Slot aktif: klik dua slot peserta/bye pada Babak 1 atau Grup untuk menukar posisi secara manual.'
+                          : 'Manual Swap Mode active: click any two Round 1 or Group slots to swap positions.'}
+                    </span>
+                    {selectedSlot && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSlot(null)}
+                        className="font-semibold underline shrink-0"
+                      >
+                        {isId ? 'Batal Pilihan' : 'Clear'}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Generator Controls (visible when unlocked) */}
+                {!isPublished && (
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <div className="md:col-span-4">
+                      <SelectField
+                        label={isId ? 'Format Kompetisi' : 'Competition Format'}
+                        value={format}
+                        onChange={(e) => {
+                          const nextFormat = e.target.value as CompetitionFormat;
+                          setFormat(nextFormat);
+                          if (nextFormat === 'group_knockout') {
+                            setGroupCount((prev) => Math.max(2, prev));
+                            setQualifiersPerGroup((prev) => Math.max(2, prev));
+                          }
+                        }}
+                        options={(Object.keys(FORMAT_LABELS) as CompetitionFormat[]).map((k) => ({
+                          value: k,
+                          label: FORMAT_LABELS[k][isId ? 'id' : 'en'],
+                        }))}
+                      />
+                    </div>
+                    <div className="md:col-span-3">
+                      <SelectField
+                        label={isId ? 'Aturan Seeding' : 'Seeding Rule'}
+                        value={seedingRule}
+                        onChange={(e) => setSeedingRule(e.target.value as SeedingRule)}
+                        options={[
+                          {
+                            value: 'standard',
+                            label: isId ? 'BWF Standar + Pisah Klub' : 'BWF Standard + Club Split',
+                          },
+                          {
+                            value: 'manual',
+                            label: isId ? 'Urutan Manual' : 'Manual Order',
+                          },
+                          {
+                            value: 'random',
+                            label: isId ? 'Acak Penuh' : 'Full Random',
+                          },
+                        ]}
+                      />
+                    </div>
+
+                    {format === 'group_knockout' && (
+                      <>
+                        <div className="md:col-span-1">
+                          <InputField
+                            label={isId ? 'Grup' : 'Groups'}
+                            type="number"
+                            min={2}
+                            max={16}
+                            value={groupCount}
+                            onChange={(e) => setGroupCount(Math.max(1, Number(e.target.value)))}
+                          />
+                        </div>
+                        <div className="md:col-span-1">
+                          <InputField
+                            label={isId ? 'Lolos' : 'Qual.'}
+                            type="number"
+                            min={1}
+                            max={8}
+                            value={qualifiersPerGroup}
+                            onChange={(e) =>
+                              setQualifiersPerGroup(Math.max(1, Number(e.target.value)))
+                            }
+                          />
+                        </div>
+                      </>
                     )}
 
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={handleGenerateDraw}
-                      disabled={busy !== null || drawOverview.confirmedEntriesCount < 2}
+                    <div
+                      className={`flex items-center justify-end gap-2 ${format === 'group_knockout' ? 'md:col-span-3' : 'md:col-span-5'
+                        }`}
                     >
-                      {draw ? (
-                        <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                      ) : (
-                        <Shuffle className="w-3.5 h-3.5" aria-hidden="true" />
-                      )}
-                      <span>
-                        {busy === 'generate'
-                          ? isId
-                            ? 'Mengundi...'
-                            : 'Generating...'
-                          : draw
+                      {(format === 'single_elimination' ||
+                        format === 'group_knockout' ||
+                        format === 'custom') && (
+                          <label className="inline-flex items-center gap-2 text-xs text-[#374151] mr-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={thirdPlacePlayoff}
+                              onChange={(e) => setThirdPlacePlayoff(e.target.checked)}
+                              className="h-4 w-4 rounded border-[#D1D5DB] text-[#15803D]"
+                            />
+                            <span>{isId ? 'Juara 3' : '3rd Place'}</span>
+                          </label>
+                        )}
+
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={handleGenerateDraw}
+                        disabled={busy !== null || drawOverview.confirmedEntriesCount < 2}
+                      >
+                        {draw ? (
+                          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                          <Shuffle className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                        <span>
+                          {busy === 'generate'
                             ? isId
-                              ? 'Undi Ulang Draft'
-                              : 'Regenerate Draft'
-                            : isId
-                              ? 'Buat Undian'
-                              : 'Generate Draw'}
-                      </span>
+                              ? 'Mengundi...'
+                              : 'Generating...'
+                            : draw
+                              ? isId
+                                ? 'Undi Ulang Draft'
+                                : 'Regenerate Draft'
+                              : isId
+                                ? 'Buat Undian'
+                                : 'Generate Draw'}
+                        </span>
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {drawOverview.confirmedEntriesCount < 2 && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#F9FAFB] border border-[#E5E7EB] rounded-md text-xs text-[#4B5563]">
+                    <span>
+                      {isId
+                        ? 'Minimal 2 peserta berstatus Terkonfirmasi diperlukan pada kategori ini sebelum membuat undian.'
+                        : 'At least 2 Confirmed entries are required in this category before generating a draw.'}
+                    </span>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => onNavigate('participants')}
+                    >
+                      {isId ? 'Daftarkan Peserta' : 'Register Participants'}
                     </Button>
                   </div>
-                </div>
-              )}
-
-              {drawOverview.confirmedEntriesCount < 2 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#F9FAFB] border border-[#E5E7EB] rounded-md text-xs text-[#4B5563]">
-                  <span>
-                    {isId
-                      ? 'Minimal 2 peserta berstatus Terkonfirmasi diperlukan pada kategori ini sebelum membuat undian.'
-                      : 'At least 2 Confirmed entries are required in this category before generating a draw.'}
-                  </span>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => onNavigate('participants')}
-                  >
-                    {isId ? 'Daftarkan Peserta' : 'Register Participants'}
-                  </Button>
-                </div>
-              )}
+                )}
               </div>
             )}
           </Surface>
 
           {/* Rendered Bracket / Group Stage */}
           {draw && (
-            <Surface className="p-5 space-y-5">
+            <Surface className="aipp-bracket-print-root p-5 space-y-5">
+              {/* Official Print-Only Header (for paper/A4 print notice boards) */}
+              <div className="hidden print:block border-b-2 border-[#15803D] pb-3 mb-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#15803D]">
+                      {settings.organizationName || 'AIPP Badminton Planner'} ·{' '}
+                      {isId ? 'SKEMA PERTANDINGAN & JADWAL RESMI' : 'OFFICIAL DRAW & MATCH SCHEDULE'}
+                    </p>
+                    <h2 className="text-lg font-bold text-[#111827] mt-0.5">
+                      {drawOverview.category.code} — {drawOverview.category.name}
+                    </h2>
+                    <p className="text-xs text-[#4B5563]">
+                      {activeTournament.name} ·{' '}
+                      {[activeTournament.venue, activeTournament.city].filter(Boolean).join(', ') ||
+                        '-'}{' '}
+                      · {activeTournament.startDate} – {activeTournament.endDate}
+                    </p>
+                  </div>
+                  <div className="text-right text-[11px] font-mono text-[#4B5563]">
+                    <p className="font-semibold text-[#111827]">
+                      {isPublished
+                        ? isId
+                          ? 'UNDIAN RESMI'
+                          : 'OFFICIAL DRAW'
+                        : 'DRAFT'}
+                    </p>
+                    <p>
+                      {FORMAT_LABELS[draw.format][isId ? 'id' : 'en']}
+                    </p>
+                    <p>
+                      {draw.participantCount} {isId ? 'peserta' : 'entries'} · {realMatchCount}{' '}
+                      {isId ? 'laga' : 'matches'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               {/* Visualization Sub-toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB]">
+              <div className="aipp-bracket-print-hide flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB]">
                 <div className="flex flex-wrap items-center gap-3">
                   <StatusText
                     tone={isPublished ? 'success' : 'warning'}
@@ -890,22 +981,20 @@ export function DrawsView({
                         <button
                           type="button"
                           onClick={() => setGroupKoTab('groups')}
-                          className={`px-3 py-1 text-xs font-medium rounded ${
-                            groupKoTab === 'groups'
+                          className={`px-3 py-1 text-xs font-medium rounded ${groupKoTab === 'groups'
                               ? 'bg-white text-[#111827] shadow-xs'
                               : 'text-[#4B5563]'
-                          }`}
+                            }`}
                         >
                           {isId ? 'Fase Grup' : 'Group Stage'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setGroupKoTab('knockout')}
-                          className={`px-3 py-1 text-xs font-medium rounded ${
-                            groupKoTab === 'knockout'
+                          className={`px-3 py-1 text-xs font-medium rounded ${groupKoTab === 'knockout'
                               ? 'bg-white text-[#111827] shadow-xs'
                               : 'text-[#4B5563]'
-                          }`}
+                            }`}
                         >
                           {isId ? 'Babak Gugur' : 'Knockout Stage'}
                         </button>
@@ -937,11 +1026,10 @@ export function DrawsView({
                           key={key}
                           type="button"
                           onClick={() => setDoubleElimTab(key)}
-                          className={`px-3 py-1 text-xs font-medium rounded ${
-                            doubleElimTab === key
+                          className={`px-3 py-1 text-xs font-medium rounded ${doubleElimTab === key
                               ? 'bg-white text-[#111827] shadow-xs'
                               : 'text-[#4B5563]'
-                          }`}
+                            }`}
                         >
                           {label}
                         </button>
@@ -953,20 +1041,20 @@ export function DrawsView({
                     draw.format === 'double_elimination' ||
                     draw.format === 'custom' ||
                     (draw.format === 'group_knockout' && groupKoTab === 'knockout')) && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setCompactBracket((prev) => !prev)}
-                    >
-                      {compactBracket
-                        ? isId
-                          ? 'Tampilan Standar'
-                          : 'Standard Density'
-                        : isId
-                          ? 'Tampilan Ringkas'
-                          : 'Compact View'}
-                    </Button>
-                  )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setCompactBracket((prev) => !prev)}
+                      >
+                        {compactBracket
+                          ? isId
+                            ? 'Tampilan Standar'
+                            : 'Standard Density'
+                          : isId
+                            ? 'Tampilan Ringkas'
+                            : 'Compact View'}
+                      </Button>
+                    )}
                 </div>
               </div>
 
